@@ -1,0 +1,21 @@
+//title: Заполнение PARENT_ID у смарт-процесса
+// PARENT_ID_2
+
+\Bitrix\Main\Loader::includeModule('crm');
+
+$crmServiceContainer = \Bitrix\Crm\Service\Container::getInstance();
+
+$domainProlongationEntityTypeId = \Bitrix\Crm\Model\Dynamic\TypeTable::getList(['filter' => ['CODE' => 'DOMAIN_PROLONGATION']])?->fetch()['ENTITY_TYPE_ID'];
+
+$domainProlongationFactory = $crmServiceContainer->getFactory($domainProlongationEntityTypeId);
+
+$domainItem = $domainProlongationFactory->getItems(['filter' => ['=UF_CRM_4_DOMAIN' => 'yandex.ru']])[0];
+
+$domainItem->set('PARENT_ID_' . \CCrmOwnerType::Deal, 11);
+//$domainItem->save();
+
+$operationUpdate = $domainProlongationFactory->getUpdateOperation($domainItem);
+
+$updateResult = $operationUpdate->launch();
+
+echo 'Изменен элемент СП "Продление доменов" с ИД = ' . $updateResult->getId();
